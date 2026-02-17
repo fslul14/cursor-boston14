@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import Avatar from "@/components/Avatar";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -9,6 +9,19 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 export default function Navigation() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { user, loading } = useAuth();
+
+  // Prevent body scroll when mobile menu is open
+  useEffect(() => {
+    if (mobileMenuOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    // Cleanup on unmount
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [mobileMenuOpen]);
 
   return (
     <header className="sticky top-0 z-50 bg-background/80 backdrop-blur-md border-b border-neutral-200 dark:border-neutral-800 transition-colors duration-300">
@@ -107,85 +120,117 @@ export default function Navigation() {
           <ThemeToggle />
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="text-neutral-500 dark:text-neutral-400 hover:text-black dark:hover:text-white p-2 flex-shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-lg"
+            className="text-neutral-500 dark:text-neutral-400 hover:text-black dark:hover:text-white p-2 flex-shrink-0 transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-lg active:scale-95"
             aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-menu"
           >
-            {mobileMenuOpen ? (
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M18 6L6 18M6 6l12 12" />
-              </svg>
-            ) : (
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M4 6h16M4 12h16M4 18h16" />
-              </svg>
-            )}
+            <div className="relative w-6 h-5 flex flex-col justify-between">
+              <span
+                className={`block w-6 h-0.5 bg-current transition-all duration-300 origin-center ${
+                  mobileMenuOpen ? "rotate-45 translate-y-2" : ""
+                }`}
+              />
+              <span
+                className={`block w-6 h-0.5 bg-current transition-all duration-300 ${
+                  mobileMenuOpen ? "opacity-0" : ""
+                }`}
+              />
+              <span
+                className={`block w-6 h-0.5 bg-current transition-all duration-300 origin-center ${
+                  mobileMenuOpen ? "-rotate-45 -translate-y-2" : ""
+                }`}
+              />
+            </div>
           </button>
         </div>
       </div>
 
-      {/* Mobile menu */}
+      {/* Mobile menu backdrop */}
       {mobileMenuOpen && (
-        <div id="mobile-menu" className="lg:hidden border-t border-neutral-200 dark:border-neutral-800 bg-background">
-          <div className="max-w-6xl mx-auto px-6 py-4">
-            <nav className="flex flex-col space-y-1">
-              <Link href="/events" onClick={() => setMobileMenuOpen(false)} className="text-neutral-600 dark:text-neutral-300 hover:text-black dark:hover:text-white py-3 text-base font-medium transition-colors focus-visible:outline-none focus-visible:text-foreground focus-visible:underline">
-                Events
-              </Link>
-              <Link href="/talks" onClick={() => setMobileMenuOpen(false)} className="text-neutral-600 dark:text-neutral-300 hover:text-black dark:hover:text-white py-3 text-base font-medium transition-colors focus-visible:outline-none focus-visible:text-foreground focus-visible:underline">
-                Talks
-              </Link>
-              <Link href="/hackathons" onClick={() => setMobileMenuOpen(false)} className="text-neutral-600 dark:text-neutral-300 hover:text-black dark:hover:text-white py-3 text-base font-medium transition-colors focus-visible:outline-none focus-visible:text-foreground focus-visible:underline">
-                Hackathons
-              </Link>
-              <Link href="/blog" onClick={() => setMobileMenuOpen(false)} className="text-neutral-600 dark:text-neutral-300 hover:text-black dark:hover:text-white py-3 text-base font-medium transition-colors focus-visible:outline-none focus-visible:text-foreground focus-visible:underline">
-                Blog
-              </Link>
-              <Link href="/members" onClick={() => setMobileMenuOpen(false)} className="text-neutral-600 dark:text-neutral-300 hover:text-black dark:hover:text-white py-3 text-base font-medium transition-colors focus-visible:outline-none focus-visible:text-foreground focus-visible:underline">
-                Members
-              </Link>
-              <Link href="/opportunities" onClick={() => setMobileMenuOpen(false)} className="text-neutral-600 dark:text-neutral-300 hover:text-black dark:hover:text-white py-3 text-base font-medium transition-colors focus-visible:outline-none focus-visible:text-foreground focus-visible:underline">
-                Opportunities
-              </Link>
-              <Link href="/showcase" onClick={() => setMobileMenuOpen(false)} className="text-neutral-600 dark:text-neutral-300 hover:text-black dark:hover:text-white py-3 text-base font-medium transition-colors focus-visible:outline-none focus-visible:text-foreground focus-visible:underline">
-                Showcase
-              </Link>
-              <Link href="/about" onClick={() => setMobileMenuOpen(false)} className="text-neutral-600 dark:text-neutral-300 hover:text-black dark:hover:text-white py-3 text-base font-medium transition-colors focus-visible:outline-none focus-visible:text-foreground focus-visible:underline">
-                About
-              </Link>
-            </nav>
+        <div
+          className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40 lg:hidden transition-opacity duration-300"
+          onClick={() => setMobileMenuOpen(false)}
+          aria-hidden="true"
+        />
+      )}
 
-            <div className="border-t border-neutral-200 dark:border-neutral-800 mt-4 pt-4">
-              {loading ? (
-                <div className="h-12 bg-neutral-200 dark:bg-neutral-800 rounded-lg animate-pulse" />
-              ) : user ? (
-                <Link href="/profile" onClick={() => setMobileMenuOpen(false)} className="flex items-center p-3 bg-neutral-100 dark:bg-neutral-900 rounded-lg">
-                  <Avatar
-                    src={user.photoURL}
-                    name={user.displayName}
-                    email={user.email}
-                    size="md"
-                  />
-                  <div className="ml-3">
-                    <p className="text-foreground font-medium">{user.displayName || "User"}</p>
-                    <p className="text-neutral-500 dark:text-neutral-400 text-sm">{user.email}</p>
-                  </div>
-                </Link>
-              ) : (
-                <div className="space-y-3">
-                  <Link href="/login" onClick={() => setMobileMenuOpen(false)} className="block w-full text-center py-3 text-neutral-600 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-700 rounded-lg font-medium transition-colors hover:bg-neutral-100 dark:hover:bg-neutral-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background">
-                    Sign In
-                  </Link>
-                  <Link href="/signup" onClick={() => setMobileMenuOpen(false)} className="block w-full text-center py-3 bg-emerald-500 text-white rounded-lg font-semibold transition-colors hover:bg-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-background">
-                    Get Started
-                  </Link>
+      {/* Mobile menu */}
+      <div
+        id="mobile-menu"
+        className={`lg:hidden fixed top-16 left-0 right-0 bottom-0 z-50 bg-background border-t border-neutral-200 dark:border-neutral-800 overflow-y-auto transition-transform duration-300 ease-out ${
+          mobileMenuOpen ? "translate-y-0" : "-translate-y-full"
+        }`}
+      >
+        <div className="max-w-6xl mx-auto px-6 py-6">
+          <nav className="flex flex-col space-y-2">
+            {[
+              { href: "/events", label: "Events" },
+              { href: "/talks", label: "Talks" },
+              { href: "/hackathons", label: "Hackathons" },
+              { href: "/blog", label: "Blog" },
+              { href: "/members", label: "Members" },
+              { href: "/opportunities", label: "Opportunities" },
+              { href: "/showcase", label: "Showcase" },
+              { href: "/about", label: "About" },
+            ].map((item, index) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setMobileMenuOpen(false)}
+                className={`text-neutral-600 dark:text-neutral-300 hover:text-black dark:hover:text-white active:bg-neutral-100 dark:active:bg-neutral-900 py-4 px-4 text-base font-medium rounded-lg transition-all duration-200 focus-visible:outline-none focus-visible:text-foreground focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ${
+                  mobileMenuOpen ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-4"
+                }`}
+                style={{
+                  transitionDelay: mobileMenuOpen ? `${index * 30}ms` : "0ms",
+                }}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+
+          <div className="border-t border-neutral-200 dark:border-neutral-800 mt-6 pt-6">
+            {loading ? (
+              <div className="h-12 bg-neutral-200 dark:bg-neutral-800 rounded-lg animate-pulse" />
+            ) : user ? (
+              <Link
+                href="/profile"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center p-4 bg-neutral-100 dark:bg-neutral-900 rounded-lg active:bg-neutral-200 dark:active:bg-neutral-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2"
+              >
+                <Avatar
+                  src={user.photoURL}
+                  name={user.displayName}
+                  email={user.email}
+                  size="md"
+                />
+                <div className="ml-3">
+                  <p className="text-foreground font-medium">{user.displayName || "User"}</p>
+                  <p className="text-neutral-500 dark:text-neutral-400 text-sm">{user.email}</p>
                 </div>
-              )}
-            </div>
+              </Link>
+            ) : (
+              <div className="space-y-3">
+                <Link
+                  href="/login"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block w-full text-center py-4 text-neutral-600 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-700 rounded-lg font-medium transition-all duration-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                >
+                  Sign In
+                </Link>
+                <Link
+                  href="/signup"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block w-full text-center py-4 bg-emerald-500 text-white rounded-lg font-semibold transition-all duration-200 hover:bg-emerald-400 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                >
+                  Get Started
+                </Link>
+              </div>
+            )}
           </div>
         </div>
-      )}
+      </div>
     </header>
   );
 }
